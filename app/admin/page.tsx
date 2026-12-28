@@ -80,6 +80,7 @@ export default function AdminPage() {
     subtitle: '',
     client: '',
     description: '',
+    whatWeBuilt: '',
     problem: '',
     solution: '',
     imageUrl: '',
@@ -89,13 +90,23 @@ export default function AdminPage() {
     liveUrl: '',
     githubUrl: '',
     featured: false,
-    category: 'Personal' as 'Company Project' | 'Freelance' | 'Personal',
+    category: 'Personal' as 'Company Project' | 'Work Project' | 'Freelance' | 'Personal',
     difficultyLevel: 'Intermediate' as 'Beginner' | 'Intermediate' | 'Advanced',
   })
   const [projectImageFile, setProjectImageFile] = useState<File | null>(null)
   const [projectGalleryFiles, setProjectGalleryFiles] = useState<File[]>([])
   const [submittingProject, setSubmittingProject] = useState(false)
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null)
+
+  const appendFormatToken = (
+    field: 'description' | 'whatWeBuilt' | 'problem' | 'solution',
+    token: string
+  ) => {
+    setProjectForm((prev) => ({
+      ...prev,
+      [field]: prev[field] ? `${prev[field]}${token}` : token.trimStart(),
+    }))
+  }
 
   // Experience Form State
   const [expForm, setExpForm] = useState({
@@ -157,6 +168,7 @@ export default function AdminPage() {
       fd.append('subtitle', projectForm.subtitle)
       fd.append('client', projectForm.client)
       fd.append('description', projectForm.description)
+      fd.append('whatWeBuilt', projectForm.whatWeBuilt)
       fd.append('problem', projectForm.problem)
       fd.append('solution', projectForm.solution)
       fd.append('liveUrl', projectForm.liveUrl)
@@ -194,6 +206,7 @@ export default function AdminPage() {
           subtitle: '',
           client: '',
           description: '',
+          whatWeBuilt: '',
           problem: '',
           solution: '',
           imageUrl: '',
@@ -610,15 +623,78 @@ export default function AdminPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
-                        Description (What I Built)
-                      </label>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
+                          Project Description (Supports **bold**, *italic*, `code`, and - bullets)
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => appendFormatToken('description', ' **bold text**')}
+                            className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-text-secondary hover:text-white cursor-pointer"
+                          >
+                            B
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => appendFormatToken('description', ' *italic text*')}
+                            className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] italic text-text-secondary hover:text-white cursor-pointer"
+                          >
+                            I
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => appendFormatToken('description', '\n- Key highlight')}
+                            className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-text-secondary hover:text-white cursor-pointer"
+                          >
+                            • List
+                          </button>
+                        </div>
+                      </div>
                       <textarea
                         required
                         value={projectForm.description}
                         onChange={(e) => setProjectForm({ ...projectForm, description: e.target.value })}
-                        placeholder="Detailed project summary..."
+                        placeholder="Detailed project summary using **bold** and *italic*..."
                         rows={4}
+                        className="w-full px-4 py-3 rounded-xl bg-background-secondary/50 border border-white/10 text-text-primary focus:outline-none focus:border-primary text-sm resize-none"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
+                          What We Built (Optional dedicated section, supports **bold** / *italic*)
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => appendFormatToken('whatWeBuilt', ' **bold text**')}
+                            className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-text-secondary hover:text-white cursor-pointer"
+                          >
+                            B
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => appendFormatToken('whatWeBuilt', ' *italic text*')}
+                            className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] italic text-text-secondary hover:text-white cursor-pointer"
+                          >
+                            I
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => appendFormatToken('whatWeBuilt', '\n- Built module')}
+                            className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-text-secondary hover:text-white cursor-pointer"
+                          >
+                            • List
+                          </button>
+                        </div>
+                      </div>
+                      <textarea
+                        value={projectForm.whatWeBuilt}
+                        onChange={(e) => setProjectForm({ ...projectForm, whatWeBuilt: e.target.value })}
+                        placeholder="Describe architecture, modules, and what was built..."
+                        rows={3}
                         className="w-full px-4 py-3 rounded-xl bg-background-secondary/50 border border-white/10 text-text-primary focus:outline-none focus:border-primary text-sm resize-none"
                       />
                     </div>
@@ -631,19 +707,19 @@ export default function AdminPage() {
                         <textarea
                           value={projectForm.problem}
                           onChange={(e) => setProjectForm({ ...projectForm, problem: e.target.value })}
-                          placeholder="What challenge did this project solve?"
+                          placeholder="What challenge did this project solve? (**bold** / *italic* supported)"
                           rows={3}
                           className="w-full px-4 py-3 rounded-xl bg-background-secondary/50 border border-white/10 text-text-primary focus:outline-none focus:border-primary text-sm resize-none"
                         />
                       </div>
                       <div className="space-y-2">
                         <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
-                          The Solution (Optional Case Study Tab)
+                          Our Solution (Optional Case Study Tab)
                         </label>
                         <textarea
                           value={projectForm.solution}
                           onChange={(e) => setProjectForm({ ...projectForm, solution: e.target.value })}
-                          placeholder="How did your architecture/solution solve it?"
+                          placeholder="How did your solution solve it? (**bold** / *italic* supported)"
                           rows={3}
                           className="w-full px-4 py-3 rounded-xl bg-background-secondary/50 border border-white/10 text-text-primary focus:outline-none focus:border-primary text-sm resize-none"
                         />
@@ -665,9 +741,10 @@ export default function AdminPage() {
                           }
                           className="w-full px-4 py-3 rounded-xl bg-background-secondary/50 border border-white/10 text-text-primary focus:outline-none focus:border-primary text-sm"
                         >
-                          <option value="Company Project">Company Project</option>
-                          <option value="Freelance">Freelance</option>
-                          <option value="Personal">Personal</option>
+                          <option value="Work Project">Work Project</option>
+                          <option value="Company Project">Work Project (Legacy Label)</option>
+                          <option value="Freelance">Freelance Project</option>
+                          <option value="Personal">Personal Project</option>
                         </select>
                       </div>
 
@@ -868,6 +945,7 @@ export default function AdminPage() {
                               subtitle: '',
                               client: '',
                               description: '',
+                              whatWeBuilt: '',
                               problem: '',
                               solution: '',
                               imageUrl: '',
@@ -934,6 +1012,7 @@ export default function AdminPage() {
                                 subtitle: proj.subtitle,
                                 client: proj.client || '',
                                 description: proj.description,
+                                whatWeBuilt: proj.whatWeBuilt || '',
                                 problem: proj.problem || '',
                                 solution: proj.solution || '',
                                 imageUrl: proj.image,

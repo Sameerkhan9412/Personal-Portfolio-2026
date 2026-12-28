@@ -5,6 +5,7 @@ export interface IProject extends Document {
   subtitle: string
   client?: string
   description: string
+  whatWeBuilt?: string
   problem?: string
   solution?: string
   image: string
@@ -14,7 +15,7 @@ export interface IProject extends Document {
   liveUrl?: string
   githubUrl: string
   featured: boolean
-  category: 'Company Project' | 'Freelance' | 'Personal'
+  category: 'Company Project' | 'Work Project' | 'Freelance' | 'Personal'
   difficultyLevel: 'Beginner' | 'Intermediate' | 'Advanced'
   order: number
   createdAt: Date
@@ -25,6 +26,7 @@ const ProjectSchema = new Schema<IProject>({
   subtitle: { type: String, required: true },
   client: { type: String },
   description: { type: String, required: true },
+  whatWeBuilt: { type: String },
   problem: { type: String },
   solution: { type: String },
   image: { type: String, required: true },
@@ -36,7 +38,7 @@ const ProjectSchema = new Schema<IProject>({
   featured: { type: Boolean, default: false },
   category: {
     type: String,
-    enum: ['Company Project', 'Freelance', 'Personal'],
+    enum: ['Company Project', 'Work Project', 'Freelance', 'Personal'],
     required: true,
   },
   difficultyLevel: {

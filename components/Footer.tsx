@@ -7,12 +7,12 @@ import { Heart, ArrowUp, Github, Linkedin, Mail, Phone, MapPin, ExternalLink } f
 import { usePortfolio } from '@/context/PortfolioContext'
 
 const footerLinks = [
-  { name: 'Home', href: '#home' },
-  { name: 'About', href: '#about' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Contact', href: '#contact' },
+  { name: 'Home', href: '/' },
+  { name: 'About', href: '/#about' },
+  { name: 'Experience', href: '/experience' },
+  { name: 'Skills', href: '/#skills' },
+  { name: 'Projects', href: '/projects' },
+  { name: 'Contact', href: '/#contact' },
 ]
 
 export default function Footer() {
@@ -69,7 +69,7 @@ export default function Footer() {
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
             >
-              <Link href="#home" className="inline-block">
+              <Link href="/" className="inline-block">
                 <motion.div
                   className="text-4xl font-display font-bold"
                   whileHover={{ scale: 1.05 }}
@@ -226,7 +226,7 @@ export default function Footer() {
               transition={{ duration: 0.5, delay: 0.2 }}
             >
               <Link
-                href="#contact"
+                href="/#contact"
                 className="group flex items-center justify-center gap-2 w-full px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-accent-cyan text-white font-medium transition-all hover:shadow-lg hover:shadow-primary/25"
               >
                 Hire Me

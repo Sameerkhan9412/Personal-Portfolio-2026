@@ -157,7 +157,10 @@ export const projects = [
     id: 1,
     title: 'The Codeway',
     subtitle: 'Interactive Coding & Practice Platform',
-    description: 'Full-stack interactive coding platform with real-time code execution, AI-based interview simulation, DSA Visualizer, coding contests, and doubt forum.',
+    description:
+      'Full-stack interactive coding platform built with **React.js**, **Node.js**, and **Judge0 API**, featuring *real-time code execution*, AI-based interview simulation, DSA Visualizer, coding contests, and a doubt forum.',
+    whatWeBuilt:
+      'Designed and engineered an end-to-end competitive programming and learning platform supporting **multi-language code execution**, *interactive DSA visualizations*, live coding contests with leaderboards, and AI-assisted interview & doubt resolution.',
     image: codewayImg,
     technologies: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Redis', 'Judge0 API', 'OpenAI API'],
     features: [
@@ -174,12 +177,17 @@ export const projects = [
     githubUrl: 'https://github.com/Sameerkhan9412/The-Codeway',
     color: 'from-primary via-accent-cyan to-accent-purple',
     featured: true,
+    category: 'Personal',
+    difficultyLevel: 'Advanced',
   },
   {
     id: 2,
     title: 'The StudyByte',
     subtitle: 'Full Stack Online EdTech Platform',
-    description: 'Scalable ed-tech platform with role-based dashboards for instructors and students, used by 100+ mock users.',
+    description:
+      'Scalable EdTech platform with **role-based dashboards** for instructors and students, **Razorpay** checkout integration, and *JWT + OTP authentication*, tested across 100+ mock users.',
+    whatWeBuilt:
+      'Built a complete online learning marketplace with **instructor course creation**, *student progress tracking*, Razorpay payment workflows, earnings analytics, and automated transactional email notifications.',
     image: studybyteImg,
     technologies: ['React', 'Redux Toolkit', 'Node.js', 'Express', 'MongoDB', 'JWT', 'Razorpay'],
     features: [
@@ -197,12 +205,17 @@ export const projects = [
     videoUrl: 'https://studybyte.vercel.app/',
     color: 'from-accent-purple via-accent-pink to-primary',
     featured: true,
+    category: 'Personal',
+    difficultyLevel: 'Advanced',
   },
   {
     id: 3,
     title: 'Video Streaming Platform',
     subtitle: 'YouTube-like Web Application',
-    description: 'Responsive video streaming platform with real-time search suggestions and 60% optimized API calls.',
+    description:
+      'Responsive video streaming web app powered by **React.js** and **Redux Toolkit**, featuring *debounced real-time search suggestions* and search caching that reduced API calls by **60%**.',
+    whatWeBuilt:
+      'Engineered a high-performance video browsing experience with **debounced & cached search**, *live chat simulation*, dark/light theme support, voice search, and responsive video recommendations.',
     image: samtubeImg,
     technologies: ['React.js', 'Redux Toolkit', 'TailwindCSS', 'Node.js', 'YouTube APIs'],
     features: [
@@ -220,6 +233,8 @@ export const projects = [
     videoUrl: '#',
     color: 'from-accent-cyan via-accent-blue to-primary',
     featured: true,
+    category: 'Personal',
+    difficultyLevel: 'Intermediate',
   },
 ]
 

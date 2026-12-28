@@ -81,7 +81,10 @@ export async function GET() {
         {
           title: 'The Codeway',
           subtitle: 'Interactive Coding & Practice Platform',
-          description: 'Full-stack interactive coding platform with real-time code execution, AI-based interview simulation, DSA Visualizer, coding contests, and doubt forum.',
+          description:
+            'Full-stack interactive coding platform built with **React.js**, **Node.js**, and **Judge0 API**, featuring *real-time code execution*, AI-based interview simulation, DSA Visualizer, coding contests, and a doubt forum.',
+          whatWeBuilt:
+            'Designed and engineered an end-to-end competitive programming and learning platform supporting **multi-language code execution**, *interactive DSA visualizations*, live coding contests with leaderboards, and AI-assisted interview & doubt resolution.',
           image: '/projects/codeway.png',
           technologies: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Redis', 'Judge0 API', 'OpenAI API'],
           features: [
@@ -104,7 +107,10 @@ export async function GET() {
         {
           title: 'The StudyByte',
           subtitle: 'Full Stack Online EdTech Platform',
-          description: 'Scalable ed-tech platform with role-based dashboards for instructors and students, used by 100+ mock users.',
+          description:
+            'Scalable EdTech platform with **role-based dashboards** for instructors and students, **Razorpay** checkout integration, and *JWT + OTP authentication*, tested across 100+ mock users.',
+          whatWeBuilt:
+            'Built a complete online learning marketplace with **instructor course creation**, *student progress tracking*, Razorpay payment workflows, earnings analytics, and automated transactional email notifications.',
           image: '/projects/studybyte.png',
           technologies: ['React', 'Redux Toolkit', 'Node.js', 'Express', 'MongoDB', 'JWT', 'Razorpay'],
           features: [
@@ -127,7 +133,10 @@ export async function GET() {
         {
           title: 'Video Streaming Platform',
           subtitle: 'YouTube-like Web Application',
-          description: 'Responsive video streaming platform with real-time search suggestions and 60% optimized API calls.',
+          description:
+            'Responsive video streaming web app powered by **React.js** and **Redux Toolkit**, featuring *debounced real-time search suggestions* and search caching that reduced API calls by **60%**.',
+          whatWeBuilt:
+            'Engineered a high-performance video browsing experience with **debounced & cached search**, *live chat simulation*, dark/light theme support, voice search, and responsive video recommendations.',
           image: '/projects/samtube.png',
           technologies: ['React.js', 'Redux Toolkit', 'TailwindCSS', 'Node.js', 'YouTube APIs'],
           features: [

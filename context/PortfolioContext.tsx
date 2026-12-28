@@ -38,6 +38,7 @@ export interface ProjectData {
   subtitle: string
   client?: string
   description: string
+  whatWeBuilt?: string
   problem?: string
   solution?: string
   image: string
@@ -47,7 +48,7 @@ export interface ProjectData {
   liveUrl?: string
   githubUrl: string
   featured: boolean
-  category: 'Company Project' | 'Freelance' | 'Personal'
+  category: 'Company Project' | 'Work Project' | 'Freelance' | 'Personal'
   difficultyLevel: 'Beginner' | 'Intermediate' | 'Advanced'
 }
 

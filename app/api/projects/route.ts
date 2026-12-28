@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
     const subtitle = formData.get('subtitle') as string
     const client = (formData.get('client') as string) || ''
     const description = formData.get('description') as string
+    const whatWeBuilt = (formData.get('whatWeBuilt') as string) || ''
     const problem = (formData.get('problem') as string) || ''
     const solution = (formData.get('solution') as string) || ''
     const liveUrl = formData.get('liveUrl') as string
@@ -82,6 +83,7 @@ export async function POST(req: NextRequest) {
       subtitle,
       client,
       description,
+      whatWeBuilt,
       problem,
       solution,
       image: imageUrl,

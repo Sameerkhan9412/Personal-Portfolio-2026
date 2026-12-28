@@ -2,14 +2,19 @@
 'use client'
 
 import { useRef } from 'react'
+import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
-import { Building2, MapPin, Calendar } from 'lucide-react'
+import { Building2, MapPin, Calendar, ArrowRight } from 'lucide-react'
 import { usePortfolio } from '@/context/PortfolioContext'
+
+const HOMEPAGE_EXPERIENCE_LIMIT = 2
 
 export default function Experience() {
   const containerRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(containerRef, { once: true, margin: '-100px' })
   const { experiences } = usePortfolio()
+
+  const displayedExperiences = experiences.slice(0, HOMEPAGE_EXPERIENCE_LIMIT)
 
   return (
     <section id="experience" className="py-24 lg:py-32 relative overflow-hidden bg-background-secondary/30">
@@ -49,7 +54,7 @@ export default function Experience() {
           {/* Timeline Line */}
           <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary via-accent-cyan to-accent-purple" />
 
-          {experiences.map((exp, index) => {
+          {displayedExperiences.map((exp, index) => {
             const expColor = (exp as any).color || 'from-primary to-accent-cyan'
             return (
               <motion.div
@@ -136,6 +141,22 @@ export default function Experience() {
             )
           })}
         </div>
+
+        {/* Show More Experience */}
+        <motion.div
+          className="text-center mt-10"
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.3 }}
+        >
+          <Link
+            href="/experience"
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-primary to-accent-cyan text-white font-semibold hover:shadow-lg hover:shadow-cyan-500/25 transition-all"
+          >
+            Show More Experience
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </motion.div>
       </div>
     </section>
   )

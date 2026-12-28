@@ -4,21 +4,24 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
 import { Menu, X, Download, Github, Linkedin, Mail } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { usePortfolio } from '@/context/PortfolioContext'
 
 const navLinks = [
-  { name: 'Home', href: '#home' },
-  { name: 'About', href: '#about' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Contact', href: '#contact' },
+  { name: 'Home', href: '#home', route: '/' },
+  { name: 'About', href: '#about', route: '/#about' },
+  { name: 'Experience', href: '#experience', route: '/experience' },
+  { name: 'Skills', href: '#skills', route: '/#skills' },
+  { name: 'Projects', href: '#projects', route: '/projects' },
+  { name: 'Contact', href: '#contact', route: '/#contact' },
 ]
 
 export default function Navbar() {
   const { personalInfo } = usePortfolio()
+  const pathname = usePathname()
+  const router = useRouter()
   const [isScrolled, setIsScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -26,6 +29,8 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50)
+
+      if (pathname !== '/') return
 
       // Update active section based on scroll position
       const sections = navLinks.map((link) => link.href.replace('#', ''))
@@ -42,16 +47,34 @@ export default function Navbar() {
       }
     }
 
+    handleScroll()
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  }, [pathname])
 
-  const handleNavClick = (href: string) => {
+  const handleNavClick = (link: (typeof navLinks)[number]) => {
     setIsMobileMenuOpen(false)
-    const element = document.querySelector(href)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
+    if (pathname === '/') {
+      const element = document.querySelector(link.href)
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' })
+        return
+      }
     }
+    router.push(link.route)
+  }
+
+  const isLinkActive = (link: (typeof navLinks)[number]) => {
+    if (pathname.startsWith('/projects') || pathname.startsWith('/project')) {
+      return link.name === 'Projects'
+    }
+    if (pathname.startsWith('/experience')) {
+      return link.name === 'Experience'
+    }
+    if (pathname === '/') {
+      return activeSection === link.href.replace('#', '')
+    }
+    return false
   }
 
   return (
@@ -70,7 +93,7 @@ export default function Navbar() {
         <div className="container mx-auto px-4 md:px-6">
           <nav className="flex items-center justify-between">
             {/* Logo */}
-            <Link href="#home" className="relative group">
+            <Link href="/" className="relative group">
               <motion.div
                 className="text-2xl font-display font-bold"
                 whileHover={{ scale: 1.05 }}
@@ -92,16 +115,16 @@ export default function Navbar() {
               {navLinks.map((link) => (
                 <button
                   key={link.name}
-                  onClick={() => handleNavClick(link.href)}
+                  onClick={() => handleNavClick(link)}
                   className={cn(
                     'relative px-4 py-2 text-sm font-medium transition-colors',
-                    activeSection === link.href.replace('#', '')
+                    isLinkActive(link)
                       ? 'text-primary'
                       : 'text-text-secondary hover:text-text-primary'
                   )}
                 >
                   {link.name}
-                  {activeSection === link.href.replace('#', '') && (
+                  {isLinkActive(link) && (
                     <motion.div
                       className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
                       layoutId="activeNav"
@@ -222,10 +245,10 @@ export default function Navbar() {
               {navLinks.map((link, index) => (
                 <motion.button
                   key={link.name}
-                  onClick={() => handleNavClick(link.href)}
+                  onClick={() => handleNavClick(link)}
                   className={cn(
                     'text-3xl font-display font-bold transition-colors',
-                    activeSection === link.href.replace('#', '')
+                    isLinkActive(link)
                       ? 'gradient-text'
                       : 'text-text-secondary hover:text-text-primary'
                   )}
