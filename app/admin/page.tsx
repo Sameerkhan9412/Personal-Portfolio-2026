@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { usePortfolio } from '@/context/PortfolioContext'
 import {
@@ -18,6 +18,8 @@ import {
   ChevronUp,
   ChevronDown,
   Pencil,
+  ClipboardPaste,
+  X,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -97,6 +99,119 @@ export default function AdminPage() {
   const [projectGalleryFiles, setProjectGalleryFiles] = useState<File[]>([])
   const [submittingProject, setSubmittingProject] = useState(false)
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null)
+
+  const coverPreviewUrl = useMemo(() => {
+    if (!projectImageFile) return ''
+    return URL.createObjectURL(projectImageFile)
+  }, [projectImageFile])
+
+  useEffect(() => {
+    return () => {
+      if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl)
+    }
+  }, [coverPreviewUrl])
+
+  const galleryPreviewUrls = useMemo(() => {
+    return projectGalleryFiles.map((file) => ({
+      name: file.name,
+      url: URL.createObjectURL(file),
+    }))
+  }, [projectGalleryFiles])
+
+  useEffect(() => {
+    return () => {
+      galleryPreviewUrls.forEach((item) => URL.revokeObjectURL(item.url))
+    }
+  }, [galleryPreviewUrls])
+
+  const extractImageFilesFromClipboard = (items?: DataTransferItemList | null): File[] => {
+    if (!items) return []
+    const files: File[] = []
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i]
+      if (item.type.startsWith('image/')) {
+        const blob = item.getAsFile()
+        if (blob) {
+          const ext = blob.type.split('/')[1] || 'png'
+          files.push(
+            new File([blob], `screenshot-${Date.now()}-${i}.${ext}`, {
+              type: blob.type || 'image/png',
+            })
+          )
+        }
+      }
+    }
+    return files
+  }
+
+  const readImagesFromClipboardAPI = async (): Promise<File[]> => {
+    if (!navigator.clipboard || typeof navigator.clipboard.read !== 'function') {
+      toast.error('Direct clipboard button is not supported in this browser. Click the paste box and press Ctrl+V.')
+      return []
+    }
+    try {
+      const clipboardItems = await navigator.clipboard.read()
+      const files: File[] = []
+      let idx = 0
+      for (const item of clipboardItems) {
+        const imageType = item.types.find((t) => t.startsWith('image/'))
+        if (imageType) {
+          const blob = await item.getType(imageType)
+          const ext = imageType.split('/')[1] || 'png'
+          files.push(
+            new File([blob], `screenshot-${Date.now()}-${idx}.${ext}`, {
+              type: imageType,
+            })
+          )
+          idx += 1
+        }
+      }
+      if (files.length === 0) {
+        toast.error('No image found in clipboard. Copy a screenshot first.')
+      }
+      return files
+    } catch {
+      toast.error('Clipboard permission blocked. Click the paste box and press Ctrl+V instead.')
+      return []
+    }
+  }
+
+  const handlePasteCover = async () => {
+    const files = await readImagesFromClipboardAPI()
+    if (files.length > 0) {
+      setProjectImageFile(files[0])
+      toast.success('Cover screenshot pasted from clipboard!')
+    }
+  }
+
+  const handlePasteGallery = async () => {
+    const files = await readImagesFromClipboardAPI()
+    if (files.length > 0) {
+      setProjectGalleryFiles((prev) => [...prev, ...files])
+      toast.success(`Added ${files.length} screenshot(s) to gallery!`)
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab !== 'projects') return
+    const handleGlobalPaste = (e: ClipboardEvent) => {
+      const files = extractImageFilesFromClipboard(e.clipboardData?.items)
+      if (files.length === 0) return
+      e.preventDefault()
+      if (!projectImageFile && !projectForm.imageUrl.trim()) {
+        setProjectImageFile(files[0])
+        if (files.length > 1) {
+          setProjectGalleryFiles((prev) => [...prev, ...files.slice(1)])
+        }
+        toast.success('Screenshot pasted as cover image!')
+      } else {
+        setProjectGalleryFiles((prev) => [...prev, ...files])
+        toast.success(`Pasted ${files.length} screenshot(s) into gallery!`)
+      }
+    }
+    window.addEventListener('paste', handleGlobalPaste)
+    return () => window.removeEventListener('paste', handleGlobalPaste)
+  }, [activeTab, projectImageFile, projectForm.imageUrl])
 
   const appendFormatToken = (
     field: 'description' | 'whatWeBuilt' | 'problem' | 'solution',
@@ -827,28 +942,89 @@ export default function AdminPage() {
                     </div>
 
                     {/* Image Select Block */}
-                    <div className="space-y-2">
-                      <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
-                        Project Image
-                      </label>
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
+                          Project Cover Image (Upload, Drag &amp; Drop, or Ctrl+V Paste Screenshot)
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handlePasteCover}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/15 hover:bg-primary/25 border border-primary/40 text-xs font-semibold text-primary cursor-pointer transition-colors"
+                        >
+                          <ClipboardPaste className="w-3.5 h-3.5" />
+                          Paste Screenshot from Clipboard
+                        </button>
+                      </div>
+
                       <div className="grid md:grid-cols-2 gap-4">
-                        {/* File Upload to Cloudinary */}
-                        <div className="p-4 rounded-xl border border-dashed border-white/20 bg-background-secondary/30 hover:bg-background-secondary/50 transition-all flex flex-col items-center justify-center gap-2 relative">
-                          <Upload className="w-8 h-8 text-primary" />
-                          <span className="text-xs font-medium text-text-secondary">
-                            {projectImageFile ? projectImageFile.name : 'Upload Screenshot (to Cloudinary)'}
-                          </span>
-                          <input
-                            type="file"
-                            id="projectImageFileInput"
-                            accept="image/*"
-                            onChange={(e) => {
-                              if (e.target.files && e.target.files[0]) {
-                                setProjectImageFile(e.target.files[0])
-                              }
-                            }}
-                            className="absolute inset-0 opacity-0 cursor-pointer"
-                          />
+                        {/* File Upload + Paste + Drag & Drop */}
+                        <div
+                          tabIndex={0}
+                          onPaste={(e) => {
+                            const files = extractImageFilesFromClipboard(e.clipboardData?.items)
+                            if (files.length > 0) {
+                              e.preventDefault()
+                              e.stopPropagation()
+                              setProjectImageFile(files[0])
+                              toast.success('Cover screenshot pasted!')
+                            }
+                          }}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={(e) => {
+                            e.preventDefault()
+                            const file = e.dataTransfer.files?.[0]
+                            if (file && file.type.startsWith('image/')) {
+                              setProjectImageFile(file)
+                              toast.success('Cover screenshot dropped!')
+                            }
+                          }}
+                          className="p-4 rounded-xl border border-dashed border-white/20 hover:border-primary/60 focus:border-primary focus:outline-none bg-background-secondary/30 hover:bg-background-secondary/50 transition-all flex flex-col items-center justify-center gap-2 relative min-h-[120px]"
+                        >
+                          {coverPreviewUrl || projectForm.imageUrl ? (
+                            <div className="relative w-full h-32 rounded-lg overflow-hidden border border-white/10">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={coverPreviewUrl || projectForm.imageUrl}
+                                alt="Cover preview"
+                                className="w-full h-full object-cover"
+                              />
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  setProjectImageFile(null)
+                                  setProjectForm((prev) => ({ ...prev, imageUrl: '' }))
+                                  const fileInput = document.getElementById('projectImageFileInput') as HTMLInputElement
+                                  if (fileInput) fileInput.value = ''
+                                }}
+                                aria-label="Remove cover image"
+                                className="absolute top-2 right-2 z-20 w-7 h-7 rounded-full bg-black/75 hover:bg-red-500 text-white flex items-center justify-center transition-colors cursor-pointer"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <Upload className="w-7 h-7 text-primary" />
+                              <span className="text-xs font-medium text-text-secondary text-center">
+                                Click to upload, drag &amp; drop, or press <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-white text-[10px]">Ctrl+V</kbd>
+                              </span>
+                            </>
+                          )}
+                          {!coverPreviewUrl && !projectForm.imageUrl && (
+                            <input
+                              type="file"
+                              id="projectImageFileInput"
+                              accept="image/*"
+                              onChange={(e) => {
+                                if (e.target.files && e.target.files[0]) {
+                                  setProjectImageFile(e.target.files[0])
+                                }
+                              }}
+                              className="absolute inset-0 opacity-0 cursor-pointer"
+                            />
+                          )}
                         </div>
 
                         {/* Direct URL Fallback */}
@@ -873,17 +1049,62 @@ export default function AdminPage() {
                     </div>
 
                     {/* Gallery Images (Optional) */}
-                    <div className="space-y-2">
-                      <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
-                        Additional Gallery Screenshots (Optional, for Case Study Modal Carousel)
-                      </label>
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
+                          Additional Gallery Screenshots (Paste Multiple via Ctrl+V or Upload)
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handlePasteGallery}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent-cyan/15 hover:bg-accent-cyan/25 border border-accent-cyan/40 text-xs font-semibold text-accent-cyan cursor-pointer transition-colors"
+                          >
+                            <ClipboardPaste className="w-3.5 h-3.5" />
+                            Paste Screenshot to Gallery
+                          </button>
+                          {projectGalleryFiles.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setProjectGalleryFiles([])}
+                              className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 text-xs text-text-secondary hover:text-red-300 cursor-pointer transition-colors"
+                            >
+                              Clear ({projectGalleryFiles.length})
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
                       <div className="grid md:grid-cols-2 gap-4">
-                        <div className="p-4 rounded-xl border border-dashed border-white/20 bg-background-secondary/30 hover:bg-background-secondary/50 transition-all flex flex-col items-center justify-center gap-2 relative">
+                        <div
+                          tabIndex={0}
+                          onPaste={(e) => {
+                            const files = extractImageFilesFromClipboard(e.clipboardData?.items)
+                            if (files.length > 0) {
+                              e.preventDefault()
+                              e.stopPropagation()
+                              setProjectGalleryFiles((prev) => [...prev, ...files])
+                              toast.success(`Added ${files.length} screenshot(s) to gallery!`)
+                            }
+                          }}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={(e) => {
+                            e.preventDefault()
+                            const dropped = Array.from(e.dataTransfer.files || []).filter((f) =>
+                              f.type.startsWith('image/')
+                            )
+                            if (dropped.length > 0) {
+                              setProjectGalleryFiles((prev) => [...prev, ...dropped])
+                              toast.success(`Added ${dropped.length} screenshot(s) to gallery!`)
+                            }
+                          }}
+                          className="p-4 rounded-xl border border-dashed border-white/20 hover:border-accent-cyan/60 focus:border-accent-cyan focus:outline-none bg-background-secondary/30 hover:bg-background-secondary/50 transition-all flex flex-col items-center justify-center gap-2 relative min-h-[96px]"
+                        >
                           <Upload className="w-6 h-6 text-accent-cyan" />
                           <span className="text-xs font-medium text-text-secondary text-center">
                             {projectGalleryFiles.length > 0
-                              ? `${projectGalleryFiles.length} file(s) selected`
-                              : 'Upload Multiple Screenshots (to Cloudinary)'}
+                              ? `${projectGalleryFiles.length} screenshot(s) queued — click, drop, or Ctrl+V to add more`
+                              : 'Click to upload multiple, drag & drop, or press Ctrl+V'}
                           </span>
                           <input
                             type="file"
@@ -892,7 +1113,7 @@ export default function AdminPage() {
                             multiple
                             onChange={(e) => {
                               if (e.target.files) {
-                                setProjectGalleryFiles(Array.from(e.target.files))
+                                setProjectGalleryFiles((prev) => [...prev, ...Array.from(e.target.files!)])
                               }
                             }}
                             className="absolute inset-0 opacity-0 cursor-pointer"
@@ -906,11 +1127,39 @@ export default function AdminPage() {
                             value={projectForm.galleryUrls}
                             onChange={(e) => setProjectForm({ ...projectForm, galleryUrls: e.target.value })}
                             placeholder="https://example.com/shot1.png, https://example.com/shot2.png"
-                            rows={2}
+                            rows={3}
                             className="w-full px-4 py-2.5 rounded-xl bg-background-secondary/50 border border-white/10 text-text-primary focus:outline-none focus:border-primary text-sm resize-none"
                           />
                         </div>
                       </div>
+
+                      {galleryPreviewUrls.length > 0 && (
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 pt-1">
+                          {galleryPreviewUrls.map((item, idx) => (
+                            <div
+                              key={`${item.name}-${idx}`}
+                              className="relative aspect-[16/10] rounded-lg overflow-hidden border border-white/15 bg-black/40 group"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={item.url}
+                                alt={`Gallery screenshot ${idx + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setProjectGalleryFiles((prev) => prev.filter((_, i) => i !== idx))
+                                }
+                                aria-label={`Remove screenshot ${idx + 1}`}
+                                className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 hover:bg-red-500 text-white flex items-center justify-center transition-colors cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-3">
