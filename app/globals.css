@@ -239,6 +239,25 @@
     scrollbar-width: none;
   }
 
+  /* Custom horizontal gallery scrollbar */
+  .gallery-scrollbar::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .gallery-scrollbar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 9999px;
+  }
+
+  .gallery-scrollbar::-webkit-scrollbar-thumb {
+    background: #1d6ef2;
+    border-radius: 9999px;
+  }
+
+  .gallery-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #22d3ee;
+  }
+
   /* Text Balance */
   .text-balance {
     text-wrap: balance;

@@ -10,6 +10,7 @@ import ScrollProgress from '@/components/ScrollProgress'
 import Preloader from '@/components/Preloader'
 import SmoothScroll from '@/components/SmoothScroll'
 import { Toaster } from 'react-hot-toast'
+import { PortfolioProvider } from '@/context/PortfolioContext'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -169,25 +170,27 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans">
-        <SmoothScroll>
-          <Preloader />
-          <CustomCursor />
-          <ScrollProgress />
-          <div className="noise" />
-          <Navbar />
-          <main>{children}</main>
-          <Footer />
-          <Toaster
-            position="bottom-right"
-            toastOptions={{
-              style: {
-                background: '#1a1a2e',
-                color: '#fff',
-                border: '1px solid #27272a',
-              },
-            }}
-          />
-        </SmoothScroll>
+        <PortfolioProvider>
+          <SmoothScroll>
+            <Preloader />
+            <CustomCursor />
+            <ScrollProgress />
+            <div className="noise" />
+            <Navbar />
+            <main>{children}</main>
+            <Footer />
+            <Toaster
+              position="bottom-right"
+              toastOptions={{
+                style: {
+                  background: '#1a1a2e',
+                  color: '#fff',
+                  border: '1px solid #27272a',
+                },
+              }}
+            />
+          </SmoothScroll>
+        </PortfolioProvider>
         <Analytics />
       </body>
     </html>

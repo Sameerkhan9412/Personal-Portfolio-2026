@@ -6,11 +6,12 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { TypeAnimation } from 'react-type-animation'
 import { ArrowDown, MapPin, Mail, Phone, Sparkles } from 'lucide-react'
 import Link from 'next/link'
-import { personalInfo } from '@/lib/data'
+import { usePortfolio } from '@/context/PortfolioContext'
 import ParticleBackground from '@/components/ParticleBackground'
 import FloatingIcons from '@/components/FloatingIcons'
 
 export default function Hero() {
+  const { personalInfo } = usePortfolio()
   const containerRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({
     target: containerRef,

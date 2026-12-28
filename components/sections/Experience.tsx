@@ -3,12 +3,13 @@
 
 import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
-import { Building2, MapPin, Calendar, ExternalLink } from 'lucide-react'
-import { experiences } from '@/lib/data'
+import { Building2, MapPin, Calendar } from 'lucide-react'
+import { usePortfolio } from '@/context/PortfolioContext'
 
 export default function Experience() {
   const containerRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(containerRef, { once: true, margin: '-100px' })
+  const { experiences } = usePortfolio()
 
   return (
     <section id="experience" className="py-24 lg:py-32 relative overflow-hidden bg-background-secondary/30">
@@ -48,89 +49,92 @@ export default function Experience() {
           {/* Timeline Line */}
           <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary via-accent-cyan to-accent-purple" />
 
-          {experiences.map((exp, index) => (
-            <motion.div
-              key={exp.id}
-              className={`relative flex flex-col md:flex-row gap-8 mb-12 ${
-                index % 2 === 0 ? 'md:flex-row-reverse' : ''
-              }`}
-              initial={{ opacity: 0, y: 50 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: index * 0.2 }}
-            >
-              {/* Timeline Dot */}
-              <div className="absolute left-8 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-gradient-to-r from-primary to-accent-cyan ring-4 ring-background z-10" />
+          {experiences.map((exp, index) => {
+            const expColor = (exp as any).color || 'from-primary to-accent-cyan'
+            return (
+              <motion.div
+                key={exp._id || exp.id}
+                className={`relative flex flex-col md:flex-row gap-8 mb-12 ${
+                  index % 2 === 0 ? 'md:flex-row-reverse' : ''
+                }`}
+                initial={{ opacity: 0, y: 50 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.6, delay: index * 0.2 }}
+              >
+                {/* Timeline Dot */}
+                <div className="absolute left-8 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-gradient-to-r from-primary to-accent-cyan ring-4 ring-background z-10" />
 
-              {/* Content */}
-              <div className={`md:w-[calc(50%-2rem)] ${index % 2 === 0 ? 'md:pr-8' : 'md:pl-8'} pl-16 md:pl-0`}>
-                <motion.div
-                  className="group relative p-6 rounded-2xl glass card-hover"
-                  whileHover={{ scale: 1.02 }}
-                >
-                  {/* Gradient Border on Hover */}
-                  <div className={`absolute inset-0 rounded-2xl bg-gradient-to-r ${exp.color} opacity-0 group-hover:opacity-10 transition-opacity`} />
+                {/* Content */}
+                <div className={`md:w-[calc(50%-2rem)] ${index % 2 === 0 ? 'md:pr-8' : 'md:pl-8'} pl-16 md:pl-0`}>
+                  <motion.div
+                    className="group relative p-6 rounded-2xl glass card-hover"
+                    whileHover={{ scale: 1.02 }}
+                  >
+                    {/* Gradient Border on Hover */}
+                    <div className={`absolute inset-0 rounded-2xl bg-gradient-to-r ${expColor} opacity-0 group-hover:opacity-10 transition-opacity`} />
 
-                  {/* Header */}
-                  <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
-                    <div>
-                      <h3 className="text-xl font-bold text-text-primary group-hover:text-primary transition-colors">
-                        {exp.title}
-                      </h3>
-                      <p className={`text-lg font-medium bg-gradient-to-r ${exp.color} bg-clip-text text-transparent`}>
-                        {exp.company}
-                      </p>
-                    </div>
-                    <span className="px-3 py-1 rounded-full glass text-xs font-medium text-text-secondary">
-                      {exp.type}
-                    </span>
-                  </div>
-
-                  {/* Meta Info */}
-                  <div className="flex flex-wrap items-center gap-4 mb-4 text-sm text-text-muted">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-4 h-4" />
-                      {exp.location}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
-                      {exp.period}
-                    </span>
-                  </div>
-
-                  {/* Description */}
-                  <ul className="space-y-2 mb-4">
-                    {exp.description.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2 text-text-secondary text-sm">
-                        <span className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${exp.color} mt-2 flex-shrink-0`} />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* Technologies */}
-                  <div className="flex flex-wrap gap-2">
-                    {exp.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-3 py-1 rounded-full bg-background-tertiary text-xs font-medium text-text-secondary"
-                      >
-                        {tech}
+                    {/* Header */}
+                    <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
+                      <div>
+                        <h3 className="text-xl font-bold text-text-primary group-hover:text-primary transition-colors">
+                          {exp.title}
+                        </h3>
+                        <p className={`text-lg font-medium bg-gradient-to-r ${expColor} bg-clip-text text-transparent`}>
+                          {exp.company}
+                        </p>
+                      </div>
+                      <span className="px-3 py-1 rounded-full glass text-xs font-medium text-text-secondary">
+                        {exp.type}
                       </span>
-                    ))}
-                  </div>
-                </motion.div>
-              </div>
+                    </div>
 
-              {/* Date Badge (Desktop) */}
-              <div className={`hidden md:flex md:w-[calc(50%-2rem)] items-center ${
-                index % 2 === 0 ? 'justify-start pl-8' : 'justify-end pr-8'
-              }`}>
-                <div className={`px-4 py-2 rounded-full bg-gradient-to-r ${exp.color} text-white text-sm font-medium`}>
-                  {exp.period}
+                    {/* Meta Info */}
+                    <div className="flex flex-wrap items-center gap-4 mb-4 text-sm text-text-muted">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="w-4 h-4" />
+                        {exp.location}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" />
+                        {exp.period}
+                      </span>
+                    </div>
+
+                    {/* Description */}
+                    <ul className="space-y-2 mb-4">
+                      {exp.description.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2 text-text-secondary text-sm">
+                          <span className={`w-1.5 h-1.5 rounded-full bg-gradient-to-r ${expColor} mt-2 flex-shrink-0`} />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Technologies */}
+                    <div className="flex flex-wrap gap-2">
+                      {exp.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="px-3 py-1 rounded-full bg-background-tertiary text-xs font-medium text-text-secondary"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </motion.div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+
+                {/* Date Badge (Desktop) */}
+                <div className={`hidden md:flex md:w-[calc(50%-2rem)] items-center ${
+                  index % 2 === 0 ? 'justify-start pl-8' : 'justify-end pr-8'
+                }`}>
+                  <div className={`px-4 py-2 rounded-full bg-gradient-to-r ${expColor} text-white text-sm font-medium`}>
+                    {exp.period}
+                  </div>
+                </div>
+              </motion.div>
+            )
+          })}
         </div>
       </div>
     </section>

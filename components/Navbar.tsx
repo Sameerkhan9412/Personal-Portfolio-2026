@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import { Menu, X, Download, Github, Linkedin, Mail } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { personalInfo } from '@/lib/data'
+import { usePortfolio } from '@/context/PortfolioContext'
 
 const navLinks = [
   { name: 'Home', href: '#home' },
@@ -18,6 +18,7 @@ const navLinks = [
 ]
 
 export default function Navbar() {
+  const { personalInfo } = usePortfolio()
   const [isScrolled, setIsScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)

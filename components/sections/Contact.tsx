@@ -4,10 +4,11 @@
 import { useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Send, Mail, Phone, MapPin, Github, Linkedin, ArrowUpRight, Loader2 } from 'lucide-react'
-import { personalInfo } from '@/lib/data'
+import { usePortfolio } from '@/context/PortfolioContext'
 import toast from 'react-hot-toast'
 
 export default function Contact() {
+  const { personalInfo } = usePortfolio()
   const containerRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(containerRef, { once: true, margin: '-100px' })
   const [isSubmitting, setIsSubmitting] = useState(false)

@@ -4,7 +4,7 @@
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Heart, ArrowUp, Github, Linkedin, Mail, Phone, MapPin, ExternalLink } from 'lucide-react'
-import { personalInfo } from '@/lib/data'
+import { usePortfolio } from '@/context/PortfolioContext'
 
 const footerLinks = [
   { name: 'Home', href: '#home' },
@@ -15,28 +15,30 @@ const footerLinks = [
   { name: 'Contact', href: '#contact' },
 ]
 
-const socialLinks = [
-  {
-    name: 'GitHub',
-    href: personalInfo.github,
-    icon: Github,
-    color: 'hover:text-white hover:bg-[#333]',
-  },
-  {
-    name: 'LinkedIn',
-    href: personalInfo.linkedin,
-    icon: Linkedin,
-    color: 'hover:text-white hover:bg-[#0A66C2]',
-  },
-  {
-    name: 'Email',
-    href: `mailto:${personalInfo.email}`,
-    icon: Mail,
-    color: 'hover:text-white hover:bg-primary',
-  },
-]
-
 export default function Footer() {
+  const { personalInfo } = usePortfolio()
+
+  const socialLinks = [
+    {
+      name: 'GitHub',
+      href: personalInfo.github,
+      icon: Github,
+      color: 'hover:text-white hover:bg-[#333]',
+    },
+    {
+      name: 'LinkedIn',
+      href: personalInfo.linkedin,
+      icon: Linkedin,
+      color: 'hover:text-white hover:bg-[#0A66C2]',
+    },
+    {
+      name: 'Email',
+      href: `mailto:${personalInfo.email}`,
+      icon: Mail,
+      color: 'hover:text-white hover:bg-primary',
+    },
+  ]
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }

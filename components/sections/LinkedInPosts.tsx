@@ -20,8 +20,9 @@ import {
   BookOpen,
   Zap
 } from 'lucide-react'
-import { linkedinPosts, personalInfo } from '@/lib/data'
+import { linkedinPosts } from '@/lib/data'
 import { cn } from '@/lib/utils'
+import { usePortfolio } from '@/context/PortfolioContext'
 
 const postTypeIcons = {
   achievement: Award,
@@ -40,6 +41,7 @@ const postTypeColors = {
 }
 
 export default function LinkedInPosts() {
+  const { personalInfo } = usePortfolio()
   const containerRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(containerRef, { once: true, margin: '-100px' })
   const [activeIndex, setActiveIndex] = useState(0)
